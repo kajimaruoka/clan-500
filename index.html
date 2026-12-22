@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>一族の500年の戦い 公開版</title>
+<style>
+:root{
+  --bg:#14100a; --bg2:#1d150b; --panel:#241a0e; --panel2:#2e2110; --line:#6b5322; --gold:#d9a441; --gold2:#f0c569;
+  --ink:#f3e6c8; --ink2:#c9b586;
+}
+*{box-sizing:border-box}
+html{background:#14100a}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -100px,#3a2a12,#14100a 60%);color:#f3e6c8;font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif;line-height:1.65}
+button,[role="button"],select,input{font-family:inherit}
+button{min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid #8a6a2a;background:#3a2a12;color:#f7ead0;cursor:pointer;font-size:15px}
+button:hover{background:#4a3616}
+button.primary{background:#c9902e;color:#1c1204;font-weight:700;border-color:#f0c569}
+button.primary:hover{background:#e0a83e}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:transparent}
+select,input[type="text"],input[type="number"]{min-height:40px;padding:8px 10px;border-radius:8px;border:1px solid #6b5322;background:#171008;color:#f3e6c8;font-size:15px;width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:26px;margin:6px 0 2px;letter-spacing:.06em;color:#f0c569}
+h2{font-size:21px;margin:22px 0 8px;color:#f0c569;border-bottom:1px solid #6b5322;padding-bottom:6px}
+h3{font-size:17px;margin:14px 0 6px;color:#f0c569}
+.sub{color:#c9b586;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+@media(min-width:700px){.stats{grid-template-columns:repeat(8,1fr)}}
+.stat{background:#241a0e;border:1px solid #6b5322;border-radius:10px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:18px;color:#f0c569}
+.stat span{font-size:11px;color:#c9b586}
+.panel{background:#241a0e;border:1px solid #6b5322;border-radius:12px;padding:14px;margin:12px 0}
+.panel.gold{border-color:#d9a441;background:#2e2110}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs button[aria-selected="true"]{background:#c9902e;color:#1c1204;font-weight:700}
+.grid{display:grid;gap:10px}
+@media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+.member{background:#1d150b;border:1px solid #55431c;border-radius:10px;padding:10px 12px}
+.member.dead{opacity:.55}
+.member .nm{font-size:17px;font-weight:700}
+.tag{display:inline-block;font-size:11px;border:1px solid #8a6a2a;border-radius:20px;padding:1px 8px;margin:2px 2px 2px 0;color:#f0c569}
+.tag.away{border-color:#7a4a8a;color:#d9a7e8}
+.tag.child{border-color:#4a7a5a;color:#9fd8ae}
+.bars{font-size:13px;color:#d8c69a;display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.log{background:#100b05;border:1px solid #55431c;border-radius:10px;padding:12px 14px;white-space:pre-wrap;font-size:15px;max-height:420px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 1 auto}
+.grow{flex:1 1 auto}
+.small{font-size:13px;color:#c9b586}
+.season{font-size:20px;color:#f0c569}
+.progress{height:10px;background:#171008;border:1px solid #55431c;border-radius:8px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#8a6a2a,#f0c569)}
+.tech{background:#1d150b;border:1px solid #55431c;border-radius:10px;padding:10px 12px}
+.dots{letter-spacing:2px;color:#f0c569}
+details{background:#1d150b;border:1px solid #55431c;border-radius:10px;padding:10px 12px;margin:8px 0}
+summary{min-height:36px;cursor:pointer;color:#f0c569;font-weight:700}
+.kidname{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kidname input{max-width:200px}
+.avatar{font-size:22px}
+.warn{color:#f09a7a}
+.ok{color:#9fd8ae}
+footer{color:#8f7c52;font-size:12px;margin-top:30px;text-align:center}
+a{color:#f0c569}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>一族の500年の戦い</h1>
+  <div class="sub">普通に生きる人間の一生を圧縮してプレイし、子へ、孫へと繋いでゆく ―― 試作版（500年）／ 公開版</div>
+
+  <div class="stats" id="stats"></div>
+  <div class="progress" title="500年への進み"><i id="yearbar" style="width:0%"></i></div>
+  <div class="small" id="yearbar-label"></div>
+
+  <div class="panel" id="phase-panel"></div>
+
+  <div class="tabs" role="tablist">
+    <button id="tab-clan" aria-selected="true" onclick="setTab('clan')">一族・街の人</button>
+    <button id="tab-tech" aria-selected="false" onclick="setTab('tech')">技術ツリー</button>
+    <button id="tab-log" aria-selected="false" onclick="setTab('log')">年代記</button>
+    <button id="tab-save" aria-selected="false" onclick="setTab('save')">セーブ（ファイル）</button>
+    <button id="tab-help" aria-selected="false" onclick="setTab('help')">遊び方</button>
+  </div>
+  <div id="tab-body"></div>
+
+  <footer>一族の500年の戦い 公開版 ― セーブはファイルへの書き出し／読み込み式です。この端末には保存されません。</footer>
+</div>
+
+<script>
+"use strict";
+/* ============ utilities ============ */
+function rnd(a,b){return a+Math.random()*(b-a)}
+function ri(a,b){return Math.floor(rnd(a,b+1))}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+var MALE=["崇恵","武蔵","源太","虎之助","勘助","新九郎","文吾","清正","直政","嘉助","伊織","宗一郎","平蔵","龍之介","慶次","又助","甚助","久蔵","徳蔵","安吾"];
+var FEMALE=["澪","千代","鶴","梓","巴","鈴","乃々","琴","文","静","咲","葵","楓","雪乃","環","美鈴","小夜","千鶴","里美","綾"];
+var JOBS=[
+ {name:"剣士",bu:1.25,chi:0.8,sei:0.8,icon:"🗡️"},
+ {name:"魔術師",bu:0.9,chi:1.35,sei:0.9,icon:"🔮"},
+ {name:"僧侶",bu:0.85,chi:1.1,sei:1.05,icon:"📿"},
+ {name:"弓手",bu:1.1,chi:0.95,sei:0.85,icon:"🏹"},
+ {name:"商家",bu:0.6,chi:1.0,sei:1.3,icon:"🧮"},
+ {name:"農家",bu:0.8,chi:0.7,sei:1.1,icon:"🌾"}
+];
+var SEASONS=["春","夏","秋","冬"];
+var ACTIONS=[
+ {id:"farm", name:"農作業", desc:"食糧を得る。春は植え付け、秋は収穫で大きく増える"},
+ {id:"craft", name:"工芸・商い", desc:"資金を得る。冬は屋内仕事で効率が上がる"},
+ {id:"study", name:"研究", desc:"知識を得て技術を進める"},
+ {id:"recruit", name:"人探し", desc:"魅力で街の人を探す。見つけた人は下の候補から誘える"},
+ {id:"match", name:"縁談", desc:"未婚の成人が街の人と結ばれる。相手は一族に加わる"},
+ {id:"train", name:"鍛錬", desc:"経験と武勇を少し伸ばす"},
+ {id:"care", name:"家政・看護", desc:"疲労を癒し、子の育ちと出産を助ける"},
+ {id:"rest", name:"休息", desc:"疲労を大きく回復する"}
+];
+var TECHS=[
+ {id:"tool", branch:"農業", name:"農具の改良", desc:"農作業の実り +25%/Lv", max:5, cost:20},
+ {id:"irri", branch:"農業", name:"灌漑", desc:"農作業の実り +30%/Lv、夏の不作を防ぐ", max:5, cost:35},
+ {id:"breed", branch:"農業", name:"品種改良", desc:"収穫（秋）の実り +40%/Lv", max:3, cost:60},
+ {id:"metal", branch:"工業", name:"冶金", desc:"工芸の稼ぎ +25%/Lv、遠征の武具 +", max:5, cost:30},
+ {id:"build", branch:"工業", name:"建築", desc:"全員の疲労回復 +、死亡率 −", max:4, cost:45},
+ {id:"med", branch:"生活", name:"医学", desc:"病死・戦傷死を大きく減らす", max:5, cost:40},
+ {id:"preserve", branch:"生活", name:"保存食", desc:"食糧の備蓄効率 +、飢えを防ぐ", max:3, cost:30},
+ {id:"arms", branch:"軍事", name:"武具の鍛造", desc:"遠征の戦力 +20%/Lv", max:5, cost:35},
+ {id:"tactics", branch:"軍事", name:"戦術", desc:"遠征の戦死率 −、深部の報酬 +", max:4, cost:50}
+];
+
+/* ============ state ============ */
+var S=null;
+var nextId=1;
+function newMember(name,sex,age,jobName,father,mother,base){
+  var job=JOBS.find(function(j){return j.name===jobName})||pick(JOBS);
+  function roll(mult){ return clamp(Math.round((ri(3,10)+(base?ri(-2,3):0))*mult),1,20); }
+  var m={id:nextId++, name:name, sex:sex, age:age, job:job.name, icon:job.icon,
+    level:1, exp:0, alive:true, away:false, spouseId:0, father:father||"", mother:mother||"",
+    bornYear:S?S.year-age:1, fatigue:0,
+    bu:roll(job.bu), chi:roll(job.chi), sei:roll(job.sei), mi:clamp(ri(3,12),1,20),
+    nou:ri(2,10), kou:ri(2,10), kasei:ri(2,10)};
+  return m;
+}
+function initialState(){
+  nextId=1;
+  S={year:1, gold:120, food:160, knowledge:0, fame:5, phase:"select",
+     members:[], candidates:[], tech:{}, chronicle:[], pendingBabies:[],
+     expedition:null, homeYear:0, season:0, assignments:{},
+     stats:{births:0,deaths:0,maxDepth:0,expeditions:0,generations:1},
+     ended:false, endingText:""};
+  TECHS.forEach(function(t){S.tech[t.id]=0});
+  var seed=[
+    ["崇恵","男",26,"剣士"],["澪","女",24,"僧侶"],["源太","男",22,"剣士"],
+    ["千代","女",29,"商家"],["虎之助","男",18,"弓手"],["梓","女",17,"農家"],
+    ["勘助","男",41,"農家"],["鶴","女",38,"農家"]
+  ];
+  seed.forEach(function(s){ S.members.push(newMember(s[0],s[1],s[2],s[3])); });
+  // founder couple
+  S.members[0].spouseId=S.members[1].id; S.members[1].spouseId=S.members[0].id;
+  S.members[6].spouseId=S.members[7].id; S.members[7].spouseId=S.members[6].id;
+  refreshCandidates();
+  log("1年 ―― 小さな街外れに、一族の暮らしが始まった。8人、資金120G、食糧160。500年の計が始まる。");
+  return S;
+}
+function log(t){ S.chronicle.unshift(S.year+"年："+t); if(S.chronicle.length>300)S.chronicle.length=300; }
+function aliveMembers(){ return S.members.filter(function(m){return m.alive}); }
+function homeMembers(){ return aliveMembers().filter(function(m){return !m.away}); }
+function byId(id){ return S.members.find(function(m){return m.id===id}); }
+function techLv(id){ return S.tech[id]||0; }
+function refreshCandidates(){
+  S.candidates=[];
+  var n=ri(3,5);
+  for(var i=0;i<n;i++){
+    var sex=Math.random()<0.5?"男":"女";
+    var name=pick(sex==="男"?MALE:FEMALE);
+    var c=newMember(name,sex,ri(15,38),pick(JOBS).name);
+    c.isCandidate=true; S.candidates.push(c);
+  }
+}
+function memberPower(m){
+  var arms=1+0.2*techLv("arms")+0.08*techLv("metal");
+  return Math.round((m.bu*2+m.chi+m.level*3)*(1+m.exp/200)*arms);
+}
+
+/* ============ rendering ============ */
+var tab="clan";
+function setTab(t){ tab=t; render(); }
+function render(){
+  var alive=aliveMembers();
+  el("stats").innerHTML=
+    st("年",""+S.year+" / 500")+st("季節", S.phase==="home"?SEASONS[S.season]:"―")+
+    st("資金", Math.floor(S.gold)+" G")+st("食糧", Math.floor(S.food))+
+    st("知識", Math.floor(S.knowledge))+st("名声", Math.floor(S.fame))+
+    st("一族", alive.length+" 人")+st("最深部","B"+Math.max(1,S.stats.maxDepth));
+  var pct=clamp(S.year/500*100,0,100);
+  el("yearbar").style.width=pct+"%";
+  el("yearbar-label").textContent="500年まで あと "+Math.max(0,500-S.year)+" 年 ／ 遠征 "+S.stats.expeditions+" 回・出生 "+S.stats.births+"・死去 "+S.stats.deaths;
+  ["clan","tech","log","save","help"].forEach(function(t){ el("tab-"+t).setAttribute("aria-selected", tab===t?"true":"false"); });
+  renderPhase(); renderTab();
+  function st(l,v){return '<div class="stat"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>'}
+}
+function statLine(m){
+  return "武勇"+m.bu+" 知略"+m.chi+" 政務"+m.sei+" 魅力"+m.mi+" ｜ 農事"+m.nou+" 工芸"+m.kou+" 家政"+m.kasei;
+}
+function memberCard(m,extra){
+  var spouse=m.spouseId?byId(m.spouseId):null;
+  var tags='<span class="tag">'+esc(m.job)+' Lv'+m.level+'</span>';
+  if(m.away)tags+='<span class="tag away">遠征中</span>';
+  if(m.age<15)tags+='<span class="tag child">子ども</span>';
+  if(spouse&&spouse.alive)tags+='<span class="tag">配偶者：'+esc(spouse.name)+'</span>';
+  if(m.fatigue>=70)tags+='<span class="tag">疲労</span>';
+  return '<div class="member'+(m.alive?"":" dead")+'"><div class="row"><span class="avatar">'+(m.sex==="男"?"👨":"👩")+'</span><span class="nm">'+esc(m.name)+'（'+m.age+'歳・'+esc(m.sex)+'）</span></div>'+
+   '<div>'+tags+'</div><div class="bars"><span>'+esc(statLine(m))+'</span><span>経験 '+m.exp+' ／ 疲労 '+Math.round(m.fatigue)+'</span></div>'+
+   (m.father||m.mother?'<div class="small">両親：'+esc(m.father||"―")+' と '+esc(m.mother||"―")+'</div>':"")+(extra||"")+'</div>';
+}
+
+/* ---- phase panels ---- */
+function renderPhase(){
+  var p=el("phase-panel");
+  if(S.ended){ p.innerHTML='<h2 style="margin-top:0">終幕</h2><p>'+esc(S.endingText)+'</p><div class="row"><button class="primary" onclick="restart()">新しい一族で始める</button></div>'; return; }
+  if(S.phase==="select") renderSelect(p);
+  else if(S.phase==="home") renderHome(p);
+  else if(S.phase==="report") renderReport(p);
+}
+var selParty={};
+function renderSelect(p){
+  var adults=aliveMembers().filter(function(m){return m.age>=15&&m.age<=65});
+  var html='<h2 style="margin-top:0">遠征の編成 ― '+S.year+'年</h2>'+
+   '<p>潜る深さを選ぶと、かかる年数が決まります（B1＝1年 … B5＝5年）。遠征中、隊員は留守の仕事に使えません。残った者たちが季節ごとに一族を回します。</p>';
+  html+='<div class="row"><label class="grow">到達深度 <select id="depth">';
+  for(var d=1;d<=5;d++){ html+='<option value="'+d+'"'+(d===2?" selected":"")+'>B'+d+'（'+d+'年・報酬×'+d+'／危険 '+"★".repeat(d)+')</option>'; }
+  html+='</select></label></div>';
+  html+='<h3>遠征隊（最大6名・15〜65歳）</h3><div class="grid two">';
+  adults.forEach(function(m){
+    var chk=selParty[m.id]?" checked":"";
+    html+='<div class="member"><label style="display:block;cursor:pointer;padding:6px"><input type="checkbox" style="width:22px;height:22px;vertical-align:middle" onchange="toggleParty('+m.id+',this.checked)"'+chk+'> <span class="nm">'+esc(m.name)+'（'+m.age+'歳）'+esc(m.job)+' Lv'+m.level+'</span><br><span class="small">戦力 '+memberPower(m)+' ／ '+esc(statLine(m))+'</span></label></div>';
+  });
+  html+='</div>';
+  if(adults.length===0) html+='<p class="warn">遠征できる成人がいません。留守だけで1年を回すこともできます（深度を選ばず下のボタン）。</p>';
+  html+='<div class="row" style="margin-top:12px"><button class="primary" onclick="startExpedition()">遠征に出発する</button><button onclick="stayOnly()">遠征せず1年を回す</button></div>';
+  html+='<p class="small">出発すると、帰還までの年数ぶん「留守の季節」を回します。帰還時に戦闘の結果・戦利品・生死がまとめて報告されます。</p>';
+  p.innerHTML=html;
+}
+function toggleParty(id,on){ if(on){ var n=Object.keys(selParty).filter(function(k){return selParty[k]}).length; if(n>=6){ alert_("遠征隊は最大6名です"); render(); return;} selParty[id]=true; } else selParty[id]=false; }
+function alert_(t){ var d=document.createElement("div"); d.className="panel gold"; d.innerHTML="<p>"+esc(t)+'</p><button onclick="this.parentNode.remove()">閉じる</button>'; el("phase-panel").prepend(d); }
+
+function startExpedition(){
+  var depth=parseInt(el("depth").value,10);
+  var party=Object.keys(selParty).filter(function(k){return selParty[k]}).map(Number).map(byId).filter(function(m){return m&&m.alive});
+  if(party.length===0){ alert_("遠征隊が空です。「遠征せず1年を回す」か、隊員を選んでください。"); return; }
+  beginAway(party,depth);
+}
+function stayOnly(){ beginAway([],1); }
+function beginAway(party,depth){
+  party.forEach(function(m){m.away=true});
+  S.expedition={depth:depth, years:depth, partyIds:party.map(function(m){return m.id}), report:[], lootGold:0, lootFood:0};
+  S.homeYear=0; S.season=0; S.assignments={};
+  S.phase="home"; S.stats.expeditions++;
+  log("遠征隊"+(party.length?party.map(function(m){return m.name}).join("・"):"（なし）")+"が B"+depth+" を目指して出発。"+depth+"年が経過する。");
+  render();
+}
+
+function renderHome(p){
+  var ex=S.expedition;
+  var yearNow=S.year+S.homeYear;
+  var homes=homeMembers();
+  var html='<h2 style="margin-top:0">留守の季節 ― '+(yearNow)+'年 '+SEASONS[S.season]+'（遠征 '+(S.homeYear+1)+' 年目 / '+ex.years+' 年）</h2>';
+  html+='<p>遠征隊は B'+ex.depth+' に潜っています（'+ex.partyIds.length+'名不在）。留守の者は<b>一人につき季節に1回</b>だけ動けます。人数が多いほど一族は回ります。コマンドは季節共通ですが、効き方は季節で変わります（春：植え付け／農作業↑、夏：研究・商い安定、秋：収穫／農作業↑↑、冬：工芸↑・農作業↓）。</p>';
+  html+='<div class="row"><button onclick="autoAssign()">全員におすすめを割り当てる</button><button class="primary" onclick="runSeason()">この季節を実行する</button></div>';
+  html+='<div class="grid two" style="margin-top:10px">';
+  homes.forEach(function(m){
+    var cur=S.assignments[m.id]||bestAction(m);
+    S.assignments[m.id]=cur;
+    var opts=ACTIONS.map(function(a){return '<option value="'+a.id+'"'+(a.id===cur?" selected":"")+'>'+a.name+'</option>'}).join("");
+    var dis=m.age<10;
+    html+='<div class="member"><div class="row"><span class="avatar">'+(m.sex==="男"?"👨":"👩")+'</span><span class="nm">'+esc(m.name)+'（'+m.age+'歳）'+esc(m.job)+' Lv'+m.level+'</span></div>'+
+      '<div class="small">'+esc(statLine(m))+' ／ 疲労 '+Math.round(m.fatigue)+'</div>'+
+      (dis?'<div class="small">10歳未満は自動で「休息・手伝い」になります</div>':'<label>この季節の行動 <select onchange="S.assignments['+m.id+']=this.value">'+opts+'</select></label>')+
+      '<div class="small">'+esc((ACTIONS.find(function(a){return a.id===cur})||{}).desc||"")+'</div></div>';
+  });
+  if(homes.length===0) html+='<p class="warn">留守の者が誰もいません。この季節は自動で過ぎます。</p><button class="primary" onclick="runSeason()">季節を進める</button>';
+  html+='</div>';
+  p.innerHTML=html;
+}
+function bestAction(m){
+  if(m.age<10||m.fatigue>=80)return "rest";
+  var scores={farm:m.nou*1.4+(S.season===2?6:0), craft:m.kou*1.3, study:m.chi*1.3, recruit:m.mi, match:(m.age>=17&&!m.spouseId)?m.mi*1.2:0, train:m.bu, care:m.kasei, rest:2};
+  var best="farm",bv=-1; Object.keys(scores).forEach(function(k){if(scores[k]>bv){bv=scores[k];best=k}});
+  return best;
+}
+function autoAssign(){ homeMembers().forEach(function(m){S.assignments[m.id]=bestAction(m)}); render(); }
+
+function seasonFactor(action){
+  // spring0 summer1 autumn2 winter3
+  var f={farm:[1.25,1.0,1.6,0.4], craft:[1.0,1.05,1.0,1.3], study:[1.0,1.1,1.0,1.15], recruit:[1.1,1.0,1.05,0.8], match:[1.2,1.0,1.1,0.9], train:[1.05,1.1,1.0,0.9], care:[1,1,1,1.1], rest:[1,1,1,1.2]};
+  return (f[action]||[1,1,1,1])[S.season];
+}
+function runSeason(){
+  var out=[];
+  var homes=homeMembers();
+  homes.forEach(function(m){
+    if(m.age<10){ m.fatigue=Math.max(0,m.fatigue-10); m.exp+=1; return; }
+    var act=S.assignments[m.id]||bestAction(m);
+    var f=seasonFactor(act);
+    var tired=m.fatigue>=85?0.5:1;
+    if(act==="farm"){
+      var gain=Math.round((4+m.nou*1.6+m.sei*0.4)*f*tired*(1+0.25*techLv("tool")+0.3*techLv("irri")+(S.season===2?0.4*techLv("breed"):0)));
+      S.food+=gain; m.exp+=3; out.push(m.name+"は農作業で食糧+"+gain+"。");
+    }else if(act==="craft"){
+      var g=Math.round((3+m.kou*1.5+m.sei*0.5)*f*tired*(1+0.25*techLv("metal")));
+      S.gold+=g; m.exp+=3; out.push(m.name+"は工芸・商いで "+g+"G を得た。");
+    }else if(act==="study"){
+      var k=Math.round((2+m.chi*1.2)*f*tired);
+      S.knowledge+=k; m.exp+=4; out.push(m.name+"は研究し知識+"+k+"。");
+    }else if(act==="recruit"){
+      if(Math.random()<clamp(0.25+m.mi*0.03*f,0,0.85)){ refreshCandidates(); out.push(m.name+"が街で評判の人たちを見つけてきた（候補が入れ替わった）。下の一覧から誘える。"); }
+      else out.push(m.name+"は人探しに出たが、めぼしい出会いはなかった。");
+      m.exp+=2;
+    }else if(act==="match"){
+      if(m.spouseId){ out.push(m.name+"には既に配偶者がいる。"); }
+      else if(m.age<17){ out.push(m.name+"はまだ縁談の歳ではない。"); }
+      else if(Math.random()<clamp(0.3+m.mi*0.035*f,0,0.9)){
+        var sex=m.sex==="男"?"女":"男";
+        var sp=newMember(pick(sex==="男"?MALE:FEMALE),sex,ri(17,32),pick(JOBS).name);
+        S.members.push(sp); m.spouseId=sp.id; sp.spouseId=m.id; S.fame+=1;
+        out.push("💍 "+m.name+"が "+sp.name+"（"+sp.age+"歳・"+sp.job+"）と結ばれた。"+sp.name+"が一族に加わった。");
+        log(m.name+"と"+sp.name+"が婚姻。");
+      } else out.push(m.name+"の縁談はまとまらなかった。");
+      m.exp+=2;
+    }else if(act==="train"){
+      m.exp+=8; if(Math.random()<0.3)m.bu=clamp(m.bu+1,1,25);
+      out.push(m.name+"は鍛錬に励んだ（経験+8）。");
+    }else if(act==="care"){
+      homes.forEach(function(h){h.fatigue=Math.max(0,h.fatigue-12*(1+0.15*techLv("build")))});
+      m.exp+=3; out.push(m.name+"の家政・看護で皆の疲労が和らいだ。");
+    }else{ m.fatigue=Math.max(0,m.fatigue-45*f); m.exp+=1; out.push(m.name+"は静かに休んだ。"); }
+    if(act!=="rest"&&act!=="care") m.fatigue=clamp(m.fatigue+ri(10,18),0,100);
+    levelCheck(m);
+  });
+  S._seasonLog=out;
+  S.season++;
+  if(S.season>=4){ S.season=0; yearEnd(); }
+  else { S.phase="home"; }
+  render();
+}
+function levelCheck(m){ while(m.exp>=m.level*30){ m.exp-=m.level*30; m.level++; m.bu+=Math.random()<0.6?1:0; m.chi+=Math.random()<0.4?1:0; } }
+
+function yearEnd(){
+  var ex=S.expedition;
+  S.year++; S.homeYear++;
+  // aging
+  aliveMembers().forEach(function(m){ if(!m._justBorn) m.age++; m._justBorn=false; });
+  // upkeep
+  var mouths=aliveMembers().length;
+  var need=Math.round(mouths*4.2*(1-0.12*techLv("preserve")));
+  S.food-=need;
+  var notes=["一年の食い扶持として食糧 "+need+" を消費した（"+mouths+"人分）。"];
+  if(S.food<0){ S.food=0; var weak=pick(aliveMembers()); if(weak){weak.fatigue=90; notes.push("⚠ 食糧が尽き、"+weak.name+"が衰弱した。農作業と保存食の技術が要る。");} }
+  // natural tech drift of the era
+  S.knowledge+=Math.max(1,Math.round(S.year/60));
+  // births: married couples, wife 18-40
+  S.members.slice().forEach(function(w){
+    if(!w.alive||w.sex!=="女"||w.age<18||w.age>40||!w.spouseId)return;
+    var h=byId(w.spouseId); if(!h||!h.alive)return;
+    var chance=0.34+(homeMembers().some(function(x){return S.assignments[x.id]==="care"})?0.06:0);
+    if(Math.random()<chance){
+      var sex=Math.random()<0.5?"男":"女";
+      var tempName=pick(sex==="男"?MALE:FEMALE);
+      var baby=newMember(tempName,sex,0,pick(JOBS).name,h.name,w.name,true);
+      baby._justBorn=true;
+      // inherit: blend parents
+      baby.bu=clamp(Math.round((h.bu+w.bu)/2+ri(-2,3)),1,20);
+      baby.chi=clamp(Math.round((h.chi+w.chi)/2+ri(-2,3)),1,20);
+      baby.mi=clamp(Math.round((h.mi+w.mi)/2+ri(-2,3)),1,20);
+      S.members.push(baby); S.pendingBabies.push(baby.id); S.stats.births++;
+      S.stats.generations=Math.max(S.stats.generations, generationOf(baby));
+      notes.push("👶 "+w.name+"に"+(sex==="男"?"男の子":"女の子")+"が生まれた。顔立ちは両親の面影を受け継いでいる。名前を付けてあげよう。");
+      log(w.name+"に子が生まれた（仮名："+tempName+"）。");
+    }
+  });
+  // deaths of age / illness (home members; away handled at return)
+  aliveMembers().filter(function(m){return !m.away}).forEach(function(m){
+    var risk=m.age<50?0.004: m.age<65?0.02: m.age<75?0.06: m.age<85?0.14:0.3;
+    risk*= (1-0.12*techLv("med"))*(1-0.08*techLv("build"));
+    if(m.fatigue>=95)risk+=0.05;
+    if(Math.random()<risk){ kill(m, m.age>=60?"老衰":"病"); notes.push("🕯 "+m.name+"が世を去った（"+m.age+"歳）。"); }
+  });
+  if(S._seasonLog) notes=S._seasonLog.concat(notes);
+  S._seasonLog=notes;
+  if(S.homeYear>=ex.years){ finishExpedition(notes); }
+  else { S.phase="home"; S.assignments={}; }
+}
+function generationOf(m){ return m.father||m.mother?2:1; }
+function kill(m,cause){ m.alive=false; m.away=false; S.stats.deaths++; log(m.name+"が死去（"+cause+"・"+m.age+"歳）。"); if(m.spouseId){var s=byId(m.spouseId); if(s)s.spouseId=0; m.spouseId=0;} }
+
+function finishExpedition(notes){
+  var ex=S.expedition;
+  var report=[];
+  var party=ex.partyIds.map(byId).filter(function(m){return m});
+  if(party.length){
+    var power=party.reduce(function(a,m){return a+memberPower(m)},0);
+    report.push("到達深度 B"+ex.depth+" ― "+ex.years+"年が経過した。留守の者たちの季節が終わる。");
+    var survived=0;
+    for(var floor=1;floor<=ex.depth;floor++){
+      var danger=floor*22+ex.years*4;
+      party.forEach(function(m){
+        if(!m.alive)return;
+        var dieP=clamp((danger-memberPower(m))*0.004,0.005,0.28)*(1-0.15*techLv("tactics"))*(1-0.1*techLv("med"));
+        if(Math.random()<dieP){ kill(m,"遠征 B"+floor); report.push("⚔ "+m.name+"は B"+floor+" で命を落とした。"); }
+        else { m.exp+=ri(10,22)*floor; levelCheck(m); }
+      });
+    }
+    party.forEach(function(m){ if(m.alive){survived++; m.away=false; m.fatigue=clamp(m.fatigue+30,0,100);} });
+    var lootG=Math.round(party.length*ex.depth*ri(14,26)*(1+0.15*techLv("tactics"))*(survived/Math.max(1,party.length)));
+    var lootF=Math.round(ex.depth*ri(8,20));
+    S.gold+=lootG; S.food+=lootF; S.fame+=ex.depth;
+    S.stats.maxDepth=Math.max(S.stats.maxDepth,ex.depth);
+    report.push("戦利品：資金 +"+lootG+"G、食糧 +"+lootF+"、名声 +"+ex.depth+"。");
+    report.push("―― "+ex.years+"年が過ぎ、遠征隊が帰ってきた。生存 "+survived+"/"+party.length+"名。");
+    log("遠征隊が帰還。深度B"+ex.depth+"、生存"+survived+"/"+party.length+"名、戦利品"+lootG+"G。");
+  } else {
+    report.push("遠征のない "+ex.years+" 年が過ぎた。");
+  }
+  S._report=(notes||[]).concat(report);
+  S.expedition=null; selParty={}; S.assignments={};
+  // extinction / 500 years
+  if(aliveMembers().length===0){ S.ended=true; S.endingText=S.year+"年、一族は絶えた。"+S.stats.expeditions+"回の遠征、"+S.stats.births+"の出生、最深部 B"+S.stats.maxDepth+" の記録が年代記に残る。"; S.phase="report"; render(); return; }
+  if(S.year>=500){ S.ended=true; S.endingText="500年を生き抜いた。遠征 "+S.stats.expeditions+" 回、出生 "+S.stats.births+"、死去 "+S.stats.deaths+"、最深部 B"+S.stats.maxDepth+"、到達した技術 "+TECHS.reduce(function(a,t){return a+techLv(t.id)},0)+" Lv。一族の戦いはここで一区切り――年代記は次の500年へ手渡された。"; }
+  S.phase="report";
+}
+function renderReport(p){
+  var lines=S._report||[];
+  var html='<h2 style="margin-top:0">帰還 ― '+S.year+'年 春</h2><div class="log">'+lines.map(esc).join("\n")+'</div>';
+  // baby naming like the reference screen
+  var babies=S.pendingBabies.map(byId).filter(function(b){return b&&b.alive});
+  babies.forEach(function(b){
+    html+='<div class="panel gold"><div class="row"><span class="avatar">👶</span><b>'+(b.sex==="男"?"男の子":"女の子")+'（'+esc(b.mother)+'と'+esc(b.father)+'の子／'+(S.year)+'年生まれ）</b></div>'+
+     '<div class="kidname"><input type="text" id="baby-'+b.id+'" value="'+esc(b.name)+'"><button class="primary" onclick="nameBaby('+b.id+')">名付ける</button></div>'+
+     '<div class="small">入力欄には仮名が入っている。そのまま使うことも、付け替えることもできる。</div></div>';
+  });
+  html+='<div class="row" style="margin-top:12px"><button class="primary" onclick="nextCycle()">次の遠征の編成へ</button></div>';
+  p.innerHTML=html;
+}
+function nameBaby(id){ var inp=el("baby-"+id); var b=byId(id); if(inp&&b){ b.name=inp.value.trim()||b.name; log("子に「"+b.name+"」と名付けた。"); } S.pendingBabies=S.pendingBabies.filter(function(x){return x!==id}); render(); }
+function nextCycle(){ if(S.ended){render();return;} S.phase="select"; S._report=[]; render(); }
+function restart(){ S=initialState(); selParty={}; tab="clan"; render(); }
+
+/* ---- tabs ---- */
+function renderTab(){
+  var b=el("tab-body");
+  if(tab==="clan"){
+    var html="<h2>一族</h2><div class='grid two'>"+aliveMembers().map(function(m){return memberCard(m)}).join("")+"</div>";
+    var dead=S.members.filter(function(m){return !m.alive});
+    if(dead.length) html+="<h3>故人</h3><div class='grid two'>"+dead.map(function(m){return memberCard(m)}).join("")+"</div>";
+    html+="<h2>街の人（候補）</h2><p class='small'>留守の季節に「人探し」をすると顔ぶれが入れ替わります。誘うには資金30Gが要ります。成人同士は季節コマンド「縁談」でも結ばれます。</p><div class='grid two'>";
+    S.candidates.forEach(function(c){
+      html+='<div class="member"><div class="row"><span class="avatar">'+(c.sex==="男"?"👨":"👩")+'</span><span class="nm">'+esc(c.name)+'（'+c.age+'歳・'+esc(c.sex)+'）'+esc(c.job)+'</span></div><div class="small">'+esc(statLine(c))+'</div><button onclick="invite('+c.id+')" '+(S.gold<30||S.phase!=="select"?"disabled":"")+'>一族に誘う（30G）</button>'+(S.phase!=="select"?'<span class="small"> ※編成の時期のみ</span>':"")+'</div>';
+    });
+    html+="</div>";
+    b.innerHTML=html;
+  }
+  else if(tab==="tech"){
+    var branches={}; TECHS.forEach(function(t){(branches[t.branch]=branches[t.branch]||[]).push(t)});
+    var html="<h2>技術ツリー</h2><p>知識は留守の季節の「研究」と、時代の自然な進歩で増えます。一族の行動で発展を早められます。</p>";
+    Object.keys(branches).forEach(function(br){
+      html+="<h3>"+esc(br)+"</h3><div class='grid two'>";
+      branches[br].forEach(function(t){
+        var lv=techLv(t.id); var cost=Math.round(t.cost*Math.pow(1.7,lv));
+        var dots="●".repeat(lv)+"○".repeat(t.max-lv);
+        html+='<div class="tech"><b>'+esc(t.name)+'</b> <span class="dots">'+dots+'</span> Lv'+lv+'/'+t.max+'<div class="small">'+esc(t.desc)+'</div>'+(lv<t.max?'<button onclick="buyTech(\''+t.id+'\')" '+(S.knowledge<cost?"disabled":"")+'>研究する（知識 '+cost+'）</button>':'<span class="ok">完成</span>')+'</div>';
+      });
+      html+="</div>";
+    });
+    b.innerHTML=html;
+  }
+  else if(tab==="log"){ b.innerHTML="<h2>年代記</h2><div class='log'>"+(S.chronicle.map(esc).join("\n")||"まだ記録がない。")+"</div>"; }
+  else if(tab==="save"){
+    b.innerHTML="<h2>セーブ（ファイル式）</h2><p>公開版はサーバーにセーブを持ちません。今の状態をファイルに書き出し、続きはそのファイルの読み込みで再開します。</p>"+
+     '<div class="row"><button class="primary" onclick="exportSave()">セーブを書き出す</button>'+
+     '<label style="display:inline-block"><span style="display:inline-block;padding:10px 14px;border:1px solid #8a6a2a;border-radius:8px;background:#3a2a12;cursor:pointer;min-height:40px">セーブを読み込む</span><input type="file" accept=".json,application/json" style="display:none" onchange="importSave(this)"></label>'+
+     '<button class="ghost" onclick="restart()">最初からやり直す（今の状態は消えます）</button></div>'+
+     '<p class="small">現在の状態：'+S.year+'年／一族 '+aliveMembers().length+'人／遠征 '+S.stats.expeditions+'回</p>';
+  }
+  else if(tab==="help"){
+    b.innerHTML="<h2>遊び方</h2>"+
+    "<p><b>目的：</b>500年を一族で生き抜くこと。一族が絶えたら終わりです。</p>"+
+    "<p><b>1. 遠征の編成：</b>深度B1〜B5を選び、最大6名を送り出します。深いほど年数がかかり（B5＝5年）、報酬も危険も増えます。</p>"+
+    "<p><b>2. 留守の季節：</b>1年は春夏秋冬の4季節。留守の一人ひとりが季節に1回だけ行動できます。農作業・工芸・研究・人探し・縁談・鍛錬・家政・休息。同じコマンドでも季節で効き方が変わります（春の植え付け、秋の収穫、冬の工芸など）。一人ずつ選ぶことも、「おすすめ一括」でまとめることもできます。</p>"+
+    "<p><b>3. 帰還：</b>遠征の結果がまとめて報告されます。生まれた子には名前を付けられます（仮名のままでも可）。</p>"+
+    "<p><b>能力：</b>戦闘に効く武勇・知略、内政に効く政務、人を集め縁を結ぶ魅力、そして生活能力3種（農事・工芸・家政）。子は両親の能力を受け継ぎます。</p>"+
+    "<p><b>技術：</b>知識を貯めて技術ツリーを進めると、農業・工業・生活・軍事が底上げされます。時代とともに自然にも少しずつ進みます。</p>"+
+    "<p><b>代替わり：</b>人は老いて死にます。縁談で配偶者を迎え、子を残すことが500年への道です。食糧は毎年 人数×約4 を消費します。</p>";
+  }
+}
+function invite(id){
+  if(S.gold<30)return;
+  var idx=S.candidates.findIndex(function(c){return c.id===id});
+  if(idx<0)return;
+  var c=S.candidates.splice(idx,1)[0]; delete c.isCandidate;
+  S.members.push(c); S.gold-=30; S.fame+=1;
+  log(c.name+"が街から一族に加わった。");
+  render();
+}
+function buyTech(id){
+  var t=TECHS.find(function(x){return x.id===id}); var lv=techLv(id);
+  var cost=Math.round(t.cost*Math.pow(1.7,lv));
+  if(S.knowledge<cost||lv>=t.max)return;
+  S.knowledge-=cost; S.tech[id]=lv+1; log("技術「"+t.name+"」が Lv"+(lv+1)+" に進んだ。");
+  render();
+}
+/* ---- save file ---- */
+function exportSave(){
+  var data=JSON.stringify({v:1,savedAt:new Date().toISOString(),nextId:nextId,S:S,selParty:selParty},null,1);
+  var blob=new Blob([data],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="ichizoku500-save-"+S.year+"nen.json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href); a.remove()},400);
+}
+function importSave(input){
+  var f=input.files&&input.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(!d.S||!d.S.members) throw new Error("bad");
+      S=d.S; nextId=d.nextId||1000; selParty=d.selParty||{};
+      S._seasonLog=null; S._report=S._report||[];
+      tab="clan"; render();
+    }catch(e){
+      var d2=document.createElement("div"); d2.className="panel gold"; d2.innerHTML="<p class='warn'>セーブファイルを読み込めませんでした。書き出したJSONファイルを選んでください。</p><button onclick='this.parentNode.remove()'>閉じる</button>"; el("tab-body").prepend(d2);
+    }
+  };
+  r.readAsText(f);
+  input.value="";
+}
+
+/* ============ boot ============ */
+initialState();
+render();
+</script>
+</body>
+</html>
